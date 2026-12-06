@@ -74,6 +74,14 @@
   window.addEventListener('pageshow', function () { load(); paint(); });
   load(); paint();
 
+  /* A link to an example or section on the book page opens its collapsed card (Dan, 2026-12-06: cards start closed). */
+  function openTarget() {
+    var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id);
+    var d = el && (el.closest ? el.closest('details.section') : null);
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openTarget); openTarget();
+
   /* Search */
   var box = $('.search'), all = $$('.ex'), empty = $('.empty');
   if (box) box.addEventListener('input', function () {
