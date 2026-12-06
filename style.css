@@ -230,3 +230,15 @@ a.sec-title:hover { text-decoration:underline; }
   .ws-steps .katex { font-size:.95em; }
   .tryit .ti-body { padding:2px 10px 12px; }
 }
+
+/* Library (the site's home page, Dan, 2026-12-06): one card per book. */
+.books { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:26px; }
+.book { display:flex; flex-direction:column; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:14px;
+  padding:20px; text-decoration:none; color:var(--text); }
+a.book:hover { border-color:var(--teal); }
+.book b { font:750 23px/1.15 var(--f-display); color:var(--teal); }
+.book small { font-size:14px; color:var(--muted); }
+.book .bar { display:block; width:auto; height:6px; background:var(--soft); border-radius:4px; overflow:hidden; margin:6px 0 2px; }
+.book .bar span { display:block; height:100%; background:var(--teal); }
+.book.later { opacity:.6; }
+.book.later b { color:var(--text); }

@@ -6,7 +6,17 @@
 
   /* Watched examples, saved in this browser only. A video page adds itself when it is opened;
      the number circles here let a visitor mark or unmark one by hand. */
-  var KEY = 'mc-watched', seen = {};
+  /* One store per book (mc-watched:<book>, from the page's data-book). Checkmarks saved before 6 December 2026 under
+     mc-watched were all Intermediate Algebra's; they are carried over once. */
+  var BOOK = document.documentElement.getAttribute('data-book') || '', KEY = 'mc-watched:' + BOOK, seen = {};
+  try {
+    var old = localStorage.getItem('mc-watched');
+    if (old && BOOK === 'intermediate-algebra') {
+      var o = JSON.parse(old) || {}, n = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+      for (var k in o) if (o[k]) n[k] = true;
+      localStorage.setItem(KEY, JSON.stringify(n)); localStorage.removeItem('mc-watched');
+    }
+  } catch (e) {}
   function load() { try { seen = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { seen = {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
   var rows = $$('.ex.posted'), card = $('#resume'), link = card && $('.resume-link', card);
