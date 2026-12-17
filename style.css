@@ -235,6 +235,7 @@ a.sec-title:hover { text-decoration:underline; }
 .ti-lead { margin-right:.6em; }
 .ti-part { display:inline-block; margin-right:2em; }
 .ti-part:last-child { margin-right:0; }
+.ti-part:has(.mtable) { padding:4px 0; }   /* stacked matrices and systems don't touch */
 @media (max-width:560px) { .tryit { padding:16px 14px; } .ti-prompt, .ti-body ol { padding-left:20px; } }
 /* Worked solutions inside the Try It (Dan, 2026-11-21): steps lined up on the relation, a reason beside each, and a button that
    plays the video from that step. \hl in the math is the video's highlight colour (KaTeX writes it inline; recoloured here). */
