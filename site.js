@@ -67,6 +67,12 @@
   }
   rows.forEach(function (r) {
     $('.num', r).addEventListener('click', function () { seen[r.id] = !seen[r.id]; save(); paint(); });
+    /* The whole row opens the video (Dan, 2026-12-17); its own links and the number circle keep their jobs. */
+    r.addEventListener('click', function (e) {
+      if (e.target.closest('a, button') || (window.getSelection && String(window.getSelection()))) return;
+      var a = $('.ex-title', r);
+      if (e.metaKey || e.ctrlKey) window.open(a.href); else location.href = a.href;
+    });
   });
   var reset = $('#resetSeen');
   if (reset) reset.addEventListener('click', function () { seen = {}; save(); paint(); });
@@ -81,6 +87,34 @@
     if (d && !d.open) { d.open = true; el.scrollIntoView(); }
   }
   window.addEventListener('hashchange', openTarget); openTarget();
+
+  /* The chapter in view is lit in the chapter row, which scrolls to keep it showing (Dan, 2026-12-17). */
+  var toc = $('.toc');
+  if (toc) {
+    var links = $$('a', toc), cur = null, bar = $('.toolbar');
+    var light = function () {
+      var top = bar.getBoundingClientRect().bottom + 40, best = null;
+      $$('.chapter').forEach(function (c) { if (!c.hidden && c.getBoundingClientRect().top <= top) best = c; });
+      var id = best ? best.id : null;
+      if (id === cur) return; cur = id;
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + id; a.classList.toggle('on', on);
+        if (on && toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - toc.offsetLeft - toc.clientWidth / 3, behavior: 'smooth' });
+      });
+    };
+    /* A soft fade at an edge says more chapters are that way. */
+    var ends = function () {
+      toc.classList.toggle('more-l', toc.scrollLeft > 2);
+      toc.classList.toggle('more-r', toc.scrollLeft + toc.clientWidth < toc.scrollWidth - 2);
+    };
+    toc.addEventListener('scroll', ends, { passive: true }); window.addEventListener('resize', ends); ends();
+    var queued = false;
+    window.addEventListener('scroll', function () {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { queued = false; light(); });
+    }, { passive: true });
+    light();
+  }
 
   /* Search */
   var box = $('.search'), all = $$('.ex'), empty = $('.empty');
@@ -117,25 +151,35 @@
 })();
 
 
-/* Worked solutions: a step's button plays the video from that step (Dan, 2026-11-21). The player is the YouTube embed with
-   enablejsapi=1, moved with the embed's postMessage commands; if it is not ready, it is reloaded at that time instead. */
+/* The watch page's video (Dan, 2026-12-17): a still with a play button until it is pressed, then the YouTube player, which
+   starts at once. A worked-solution step's button (Dan, 2026-11-21) loads it at that step's time, or moves the player there
+   with the embed's postMessage commands; if the player is not ready yet, it is reloaded at that time instead. */
 (function () {
-  var f = document.getElementById('player'), btns = document.querySelectorAll('.ws-watch');
-  if (!f || !btns.length) return;
-  var ready = false;
+  var box = document.getElementById('playerBox'), btns = document.querySelectorAll('.ws-watch'), f = null, ready = false;
+  if (!box) return;
+  function load(t) {
+    f = document.createElement('iframe'); f.id = 'player'; f.title = box.getAttribute('data-title') || 'Video';
+    f.src = 'https://www.youtube-nocookie.com/embed/' + box.getAttribute('data-id') + '?rel=0&enablejsapi=1&autoplay=1&playsinline=1' + (t ? '&start=' + t : '');
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+    f.addEventListener('load', hello);
+    box.replaceChildren(f);
+  }
+  var poster = box.querySelector('.poster');
+  if (poster) poster.addEventListener('click', function () { load(0); });
   window.addEventListener('message', function (e) {
     if (!/youtube/.test(e.origin)) return;
     try { var d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; if (d && d.event) ready = true; } catch (x) {}
   });
   function hello() { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'player', channel: 'widget' }), '*'); } catch (x) {} }
-  f.addEventListener('load', hello); hello();
   function cmd(func, args) { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: func, args: args || [] }), '*'); }
   Array.prototype.forEach.call(btns, function (b) {
     b.addEventListener('click', function () {
       var t = +b.getAttribute('data-t');
-      if (ready) { cmd('seekTo', [t, true]); cmd('playVideo'); }
+      if (!f) load(t);
+      else if (ready) { cmd('seekTo', [t, true]); cmd('playVideo'); }
       else { f.src = f.src.replace(/[?&](start|autoplay)=\d+/g, '') + '&start=' + t + '&autoplay=1'; ready = false; }
-      f.closest('.player').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
 })();
