@@ -269,18 +269,8 @@ a.sec-title:hover { text-decoration:underline; }
 }
 
 /* Library (the site's home page, Dan, 2026-12-06): one card per book. */
-/* The home page's header: the intro beside the newest video (Dan, 2026-12-17). */
-.top.home { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); padding-top:34px; }
-.hero { display:block; text-decoration:none; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:border-color .15s, transform .15s; }
-.hero:hover { border-color:var(--teal); transform:translateY(-2px); }
-.hero .thumb { border:0; border-radius:0; }
-.hero .thumb .play { width:58px; height:58px; margin:-29px 0 0 -29px; box-shadow:0 6px 20px rgba(0,0,0,.3); }
-.hero .thumb .play svg { width:22px; height:22px; margin-left:3px; }
-.hero .thumb .dur { right:10px; bottom:10px; font-size:12px; padding:2px 7px; }
-.hero-txt { display:block; padding:14px 16px 16px; }
-.hero .k, .vid .where { display:block; font:800 11.5px var(--f-display); letter-spacing:.12em; text-transform:uppercase; color:var(--teal); }
-.hero .t { display:block; font:750 19px/1.25 var(--f-display); margin-top:4px; }
-.hero .where { display:block; font-size:13.5px; color:var(--muted); margin-top:4px; }
+/* The home page's Latest videos row (Dan, 2026-12-17). */
+.vid .where { display:block; font:800 11px var(--f-display); letter-spacing:.12em; text-transform:uppercase; }
 .vids { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:14px; }
 .vid { display:flex; flex-direction:column; gap:6px; text-decoration:none; color:var(--text); }
 .vid .where { color:var(--muted); margin-top:4px; font-size:11px; }
@@ -288,8 +278,7 @@ a.sec-title:hover { text-decoration:underline; }
 .vid:hover .t { color:var(--teal); }
 .vid:hover .thumb { border-color:var(--teal); }
 @media (max-width:820px) { .vids { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-.top.home + .sm-h { margin-top:20px; }
-@media (max-width:820px) { .top.home { grid-template-columns:minmax(0,1fr); } }
+.top.solo + .sm-h { margin-top:16px; }
 .books { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; margin-top:14px; }
 .book { display:flex; flex-direction:column; gap:6px; background:var(--card); border:1px solid var(--line); border-radius:14px;
   padding:20px; text-decoration:none; color:var(--text); }

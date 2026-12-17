@@ -152,14 +152,15 @@
 
 
 /* The watch page's video (Dan, 2026-12-17): a still with a play button until it is pressed, then the YouTube player, which
-   starts at once. A worked-solution step's button (Dan, 2026-11-21) loads it at that step's time, or moves the player there
+   starts at once. On a touch screen the player loads with the page instead, because an iPhone needs a second tap to start a
+   player that loads after a tap (Dan, 2026-12-17). A worked-solution step's button (Dan, 2026-11-21) loads it at that step's time, or moves the player there
    with the embed's postMessage commands; if the player is not ready yet, it is reloaded at that time instead. */
 (function () {
   var box = document.getElementById('playerBox'), btns = document.querySelectorAll('.ws-watch'), f = null, ready = false;
   if (!box) return;
-  function load(t) {
+  function load(t, play) {
     f = document.createElement('iframe'); f.id = 'player'; f.title = box.getAttribute('data-title') || 'Video';
-    f.src = 'https://www.youtube-nocookie.com/embed/' + box.getAttribute('data-id') + '?rel=0&enablejsapi=1&autoplay=1&playsinline=1' + (t ? '&start=' + t : '');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + box.getAttribute('data-id') + '?rel=0&enablejsapi=1&playsinline=1' + (play === false ? '' : '&autoplay=1') + (t ? '&start=' + t : '');
     f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
     f.addEventListener('load', hello);
@@ -167,6 +168,7 @@
   }
   var poster = box.querySelector('.poster');
   if (poster) poster.addEventListener('click', function () { load(0); });
+  if (window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches) load(0, false);
   window.addEventListener('message', function (e) {
     if (!/youtube/.test(e.origin)) return;
     try { var d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; if (d && d.event) ready = true; } catch (x) {}
