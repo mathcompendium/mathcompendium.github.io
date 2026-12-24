@@ -112,6 +112,7 @@ a.resume-link:hover .t { color:var(--teal); }
 .group { margin-top:18px; }
 .group h4 { display:flex; align-items:center; gap:9px; font:700 13px var(--f-display); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-bottom:8px; }
 .group h4 b { font:800 12.5px/1 var(--f-display); letter-spacing:0; color:var(--teal-ink); background:var(--teal); border-radius:5px; padding:4px 6px; }
+.group h4 .lc { text-transform:none; }
 .examples { list-style:none; margin:0; padding:0; }
 .ex { display:grid; grid-template-columns:40px 112px minmax(0,1fr) auto; gap:14px; align-items:center; padding:10px 0; border-top:1px solid var(--line); scroll-margin-top:120px; position:relative; isolation:isolate; }
 /* The whole row opens the video (site.js); it lights up under the pointer (Dan, 2026-12-17). */
